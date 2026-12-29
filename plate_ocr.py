@@ -17,49 +17,44 @@ import cv2
 import numpy as np
 import re
 import os
+import shutil
 import logging
 from typing import Optional, Tuple, List
 from PIL import Image
 
 logger = logging.getLogger(__name__)
 
-# ─── Try importing pytesseract + Auto-detect Windows path ───────────────────
+# ─── Detect Tesseract across Windows, Linux and cloud hosting ─────────────────
 try:
     import pytesseract
 
-    # ✅ Auto-detect Tesseract on Windows
-    TESSERACT_PATHS = [
-        r"C:\Program Files\Tesseract-OCR\tesseract.exe",
-        r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe",
-        r"C:\Users\kunal\AppData\Local\Programs\Tesseract-OCR\tesseract.exe",
-        r"C:\tools\Tesseract-OCR\tesseract.exe",
-    ]
+    # An explicit path can be supplied with the TESSERACT_CMD environment variable.
+    configured_path = os.getenv("TESSERACT_CMD")
+    if configured_path:
+        pytesseract.pytesseract.tesseract_cmd = configured_path
 
-    tesseract_found = False
-    for path in TESSERACT_PATHS:
-        if os.path.exists(path):
-            pytesseract.pytesseract.tesseract_cmd = path
-            tesseract_found = True
-            logger.info(f"Tesseract found at: {path}")
-            break
+    # Prefer PATH lookup; this works on Streamlit Cloud and most Linux hosts.
+    tesseract_path = configured_path or shutil.which("tesseract")
+    if tesseract_path:
+        pytesseract.pytesseract.tesseract_cmd = tesseract_path
 
-    if not tesseract_found:
-        # Try system PATH as fallback
-        try:
-            pytesseract.get_tesseract_version()
-            tesseract_found = True
-            logger.info("Tesseract found in system PATH")
-        except Exception:
-            logger.warning(
-                "Tesseract not found! Download from: "
-                "https://github.com/UB-Mannheim/tesseract/wiki"
-            )
-
-    _TESSERACT_AVAILABLE = tesseract_found
+    try:
+        pytesseract.get_tesseract_version()
+        _TESSERACT_AVAILABLE = True
+        logger.info("Tesseract OCR is available.")
+    except Exception as exc:
+        _TESSERACT_AVAILABLE = False
+        logger.warning("Tesseract OCR is unavailable: %s", exc)
 
 except ImportError:
+    pytesseract = None
     _TESSERACT_AVAILABLE = False
-    logger.warning("pytesseract not installed — run: pip install pytesseract")
+    logger.warning("pytesseract is not installed. Install it from requirements.txt.")
+
+
+def is_tesseract_available() -> bool:
+    """Return whether the Tesseract executable can be called."""
+    return _TESSERACT_AVAILABLE
 
 
 # ─── Common plate patterns ──────────────────────────────────────────────────
