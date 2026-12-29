@@ -25,3 +25,13 @@ runs/
 Thumbs.db
 .vscode/
 .idea/
+
+# Uploaded and generated media
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.wmv
+*.jpg
+*.jpeg
+*.png
