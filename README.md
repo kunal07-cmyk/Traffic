@@ -67,7 +67,7 @@ Traffic/
 ├── app.py           # Streamlit application and video-processing workflow
 ├── detector.py      # YOLO-based detection and violation logic
 ├── plate_ocr.py     # License-plate OCR processing
-├── traffic.py       # Additional project script
+├── traffic.py       # Optional local OpenCV video demo (desktop only)
 ├── requirements.txt # Python package dependencies
 ├── yolov10n.pt      # YOLO model weights (if included in the repository)
 ├── .gitignore       # Files excluded from Git
@@ -166,6 +166,13 @@ source venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
+
+
+### Streamlit Community Cloud deployment
+
+This repository includes `packages.txt` to install the Tesseract system package on Streamlit Community Cloud. The Python dependency list uses `opencv-python-headless`, which is suitable for server hosting without a desktop display. Deploy the repository with branch `main` and main file `app.py` at [Streamlit Community Cloud](https://share.streamlit.io/).
+
+The optional `traffic.py` script uses OpenCV desktop display functions and is intended for local desktop use; the hosted Streamlit app starts from `app.py`.
 
 ## Run the Application
 
