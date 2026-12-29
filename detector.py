@@ -348,7 +348,12 @@ class ViolationDetector:
         no_helmets  = []
 
         for bbox, cls_id, conf in zip(all_boxes, all_cls, all_conf):
-            cls_name = names.get(cls_id, "").lower()
+            if isinstance(names, dict):
+                cls_name = str(names.get(cls_id, "")).lower()
+            elif isinstance(names, (list, tuple)) and 0 <= cls_id < len(names):
+                cls_name = str(names[cls_id]).lower()
+            else:
+                cls_name = ""
 
             if cls_id == MOTORCYCLE_ID or "motorcycle" in cls_name or "bike" in cls_name:
                 motorcycles.append({"bbox": bbox, "conf": conf})
