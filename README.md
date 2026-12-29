@@ -182,11 +182,25 @@ From the project directory, with the virtual environment activated, run:
 streamlit run app.py
 ```
 
-Streamlit normally opens the application in your browser. If it does not, open:
+### Open the live website
 
-**http://localhost:8501**
+The deployed TrafficGuard AI application is available online:
 
-To stop the application, press `Ctrl + C` in the terminal.
+**https://trafficguard7.streamlit.app**
+
+Open this link from any browser to use the hosted website. You do not need to run a local server to access the deployed version.
+
+### Run locally for development (optional)
+
+If you are developing or testing the project on your own computer, run:
+
+```bash
+streamlit run app.py
+```
+
+The local development server normally opens at **http://localhost:8501**. This address works only on your own computer while the local Streamlit process is running.
+
+To stop the local server, press `Ctrl + C` in the terminal.
 
 ## Using the Application
 
