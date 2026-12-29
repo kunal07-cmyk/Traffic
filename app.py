@@ -209,6 +209,11 @@ if "ocr" not in st.session_state:
 @st.cache_resource
 def load_models(model_path, confidence):
     detector = ViolationDetector(model_path=model_path, confidence=confidence)
+    if not detector._model_loaded:
+        raise RuntimeError(
+            "YOLO could not load the selected model. Check that ultralytics is "
+            "installed and the model file exists."
+        )
     ocr = PlateOCR()
     return detector, ocr
 
@@ -301,8 +306,16 @@ with tab1:
             fps = cap_preview.get(cv2.CAP_PROP_FPS)
             width = int(cap_preview.get(cv2.CAP_PROP_FRAME_WIDTH))
             height = int(cap_preview.get(cv2.CAP_PROP_FRAME_HEIGHT))
-            duration = total_frames / fps if fps > 0 else 0
             cap_preview.release()
+
+            if total_frames <= 0 or width <= 0 or height <= 0:
+                st.error("The uploaded file could not be read as a valid video.")
+                st.stop()
+
+            # Some video files do not report their FPS correctly.
+            if fps <= 0:
+                fps = float(output_fps)
+            duration = total_frames / fps
 
             # Video info cards
             info_cols = st.columns(4)
@@ -356,11 +369,26 @@ with tab1:
                 st.success("✅ Models loaded successfully")
 
                 # Setup output video
-                out_path = tempfile.mktemp(suffix="_violations.mp4")
+                output_temp = tempfile.NamedTemporaryFile(
+                    delete=False, suffix="_violations.mp4"
+                )
+                out_path = output_temp.name
+                output_temp.close()
+
                 cap = cv2.VideoCapture(video_path)
+                if not cap.isOpened():
+                    st.error("Could not reopen the uploaded video for processing.")
+                    st.stop()
+
                 out_w, out_h = width, height
                 fourcc = cv2.VideoWriter_fourcc(*'mp4v')
-                out_writer = cv2.VideoWriter(out_path, fourcc, output_fps, (out_w, out_h))
+                out_writer = cv2.VideoWriter(
+                    out_path, fourcc, output_fps, (out_w, out_h)
+                )
+                if not out_writer.isOpened():
+                    cap.release()
+                    st.error("Could not create the output video. Check the video codec.")
+                    st.stop()
 
                 # Progress UI
                 progress_bar = st.progress(0)
