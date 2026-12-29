@@ -1,212 +1,247 @@
-# 🚦 TrafficGuard AI — Traffic Violation Detection System
+# TrafficGuard AI 🚦
+### AI-Based Traffic Violation Detection System
 
-> **YOLOv10 + Tesseract OCR** — Detects No-Helmet & 3-Seater violations with automatic license plate extraction.
+TrafficGuard AI is a Python application that analyzes uploaded traffic videos and creates annotated video output and downloadable violation reports. It uses **YOLO (Ultralytics)** for object detection, **OpenCV** for video processing, **Tesseract OCR** for license-plate text extraction, and **Streamlit** for the web interface.
 
----
-
-## 📋 Features
-
-| Feature | Details |
-|---------|---------|
-| 🤖 Detection Engine | YOLOv10 (Nano/Small/Medium/Custom) |
-| 🚨 Violation Types | No Helmet · 3-Seater Overcrowding |
-| 🔍 OCR Engine | Tesseract with multi-pass preprocessing |
-| 🎬 Input | MP4, AVI, MOV, MKV, M4V, WMV |
-| 📤 Output | Annotated video + CSV/JSON report |
-| 🖥️ UI | Streamlit web interface |
-| 📊 Analytics | Real-time stats + plotly charts |
+> **Project note:** Detection results depend on video quality and the selected model. The default COCO model does not provide a dedicated helmet class; helmet checking with that model uses image-based heuristics and should be treated as an estimate, not a reliable legal determination. A custom-trained helmet model is recommended for better evaluation.
 
 ---
 
-## 🚀 Quick Start
+## Contents
+- [Features](#features)
+- [Technology Stack](#technology-stack)
+- [How It Works](#how-it-works)
+- [Project Structure](#project-structure)
+- [Requirements](#requirements)
+- [Installation on Windows](#installation-on-windows)
+- [Installation on Linux](#installation-on-linux)
+- [Run the Application](#run-the-application)
+- [Using the Application](#using-the-application)
+- [Model Options](#model-options)
+- [Output and Reports](#output-and-reports)
+- [Troubleshooting](#troubleshooting)
+- [Limitations](#limitations)
 
-### 1. Install System Dependencies
+---
 
-**Ubuntu/Debian:**
+## Features
+
+- **Video upload:** Supports MP4, AVI, MOV, MKV, M4V and WMV files.
+- **Two-wheeler detection:** Uses YOLO to detect people and motorcycles.
+- **Violation checks:** Checks for possible no-helmet and three-person (3-seater) violations.
+- **License-plate OCR:** Uses Tesseract to extract text from an estimated plate region.
+- **Annotated video:** Displays detection boxes and violation labels on processed frames.
+- **Violation reports:** Shows detection details and supports CSV and JSON exports.
+- **Analytics:** Displays summary statistics and violation charts.
+- **Configurable processing:** Adjust confidence, IoU, frame skipping, output FPS and OCR settings.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Main programming language |
+| Streamlit | Web application interface |
+| Ultralytics YOLO | Object detection |
+| OpenCV | Video reading, processing and annotation |
+| Tesseract OCR | License-plate text recognition |
+| Pytesseract | Python interface for Tesseract |
+| NumPy | Image and numerical operations |
+| Pandas | Violation report data |
+| Plotly | Analytics charts |
+| Pillow | Image handling |
+
+## How It Works
+
+1. Upload a traffic video through the Streamlit interface.
+2. OpenCV reads the video and extracts frames.
+3. YOLO detects objects such as people and motorcycles.
+4. The application checks detected riders for configured violation conditions.
+5. A region near the lower part of the motorcycle bounding box is estimated for plate OCR.
+6. Tesseract attempts to read text from the estimated region.
+7. The application displays annotated video and creates downloadable reports.
+
+## Project Structure
+
+```text
+Traffic/
+├── app.py           # Streamlit application and video-processing workflow
+├── detector.py      # YOLO-based detection and violation logic
+├── plate_ocr.py     # License-plate OCR processing
+├── traffic.py       # Additional project script
+├── requirements.txt # Python package dependencies
+├── yolov10n.pt      # YOLO model weights (if included in the repository)
+├── .gitignore       # Files excluded from Git
+└── README.md        # Project documentation
+```
+
+## Requirements
+
+Before starting, install:
+
+- Python 3.10–3.12 (recommended)
+- pip
+- Git (optional, for cloning the repository)
+- Tesseract OCR
+- A supported video file for testing
+
+The YOLO weights may be downloaded by Ultralytics when the application first loads the selected model, depending on the model selection and local files.
+
+## Installation on Windows
+
+### 1. Download the project
+
+Clone the repository:
+
+```powershell
+git clone https://github.com/kunal07-cmyk/Traffic.git
+cd Traffic
+```
+
+If you have already downloaded the project, open PowerShell in the folder containing `app.py` and `requirements.txt`.
+
+### 2. Create a virtual environment
+
+```powershell
+python -m venv venv
+```
+
+### 3. Activate the virtual environment
+
+**PowerShell:**
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+If PowerShell blocks activation, you can use Command Prompt instead:
+
+```cmd
+venv\Scripts\activate.bat
+```
+
+### 4. Install Python dependencies
+
+Run this command from the project folder (the folder containing `requirements.txt`):
+
+```powershell
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+If you see `Could not open requirements file`, check that your terminal is in the project folder and that `requirements.txt` is present. You can check the current folder with:
+
+```powershell
+Get-Location
+Get-ChildItem
+```
+
+### 5. Install Tesseract OCR
+
+Install Tesseract for Windows using the [UB Mannheim Tesseract installer](https://github.com/UB-Mannheim/tesseract/wiki).
+
+After installation, open a new terminal and check:
+
+```powershell
+tesseract --version
+```
+
+If Windows says the command is not recognized, add the Tesseract installation directory to your Windows PATH, then reopen the terminal.
+
+## Installation on Linux
+
+Install Tesseract:
+
 ```bash
 sudo apt update
-sudo apt install -y tesseract-ocr tesseract-ocr-eng
+sudo apt install -y tesseract-ocr
 ```
 
-**macOS:**
+Clone the repository and install Python packages:
+
 ```bash
-brew install tesseract
+git clone https://github.com/kunal07-cmyk/Traffic.git
+cd Traffic
+python3 -m venv venv
+source venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-**Windows:**
-Download installer from: https://github.com/UB-Mannheim/tesseract/wiki
+## Run the Application
 
-### 2. Install Python Packages
-```bash
-pip install -r requirements.txt
-```
+From the project directory, with the virtual environment activated, run:
 
-### 3. Run the App
 ```bash
 streamlit run app.py
 ```
-Open http://localhost:8501 in your browser.
 
----
+Streamlit normally opens the application in your browser. If it does not, open:
 
-## 🎯 How It Works
+**http://localhost:8501**
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                      VIDEO INPUT                                │
-└────────────────────────┬────────────────────────────────────────┘
-                         │
-                         ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                   FRAME EXTRACTION                              │
-│              (configurable frame skip)                          │
-└────────────────────────┬────────────────────────────────────────┘
-                         │
-                         ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                   YOLOv10 INFERENCE                             │
-│   Detects: person · motorcycle · helmet · no_helmet             │
-└────────────┬───────────────────────────────┬────────────────────┘
-             │                               │
-             ▼                               ▼
-┌────────────────────────┐   ┌──────────────────────────────────┐
-│   NO HELMET CHECK      │   │      3-SEATER CHECK              │
-│  Persons on bike with  │   │  Count persons per motorcycle    │
-│  no helmet detected    │   │  Flag if count >= 3              │
-└────────────┬───────────┘   └──────────────┬───────────────────┘
-             └───────────────┬──────────────┘
-                             │
-                             ▼
-┌─────────────────────────────────────────────────────────────────┐
-│               LICENSE PLATE ROI ESTIMATION                      │
-│         (bottom 20% of vehicle bounding box)                    │
-└────────────────────────┬────────────────────────────────────────┘
-                         │
-                         ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                   TESSERACT OCR PIPELINE                        │
-│  Grayscale → Denoise → CLAHE → Threshold → Deskew → OCR        │
-│  Multiple passes with PSM 7/8/13 → Best result selection       │
-└────────────────────────┬────────────────────────────────────────┘
-                         │
-                         ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                   VIOLATION REPORT                              │
-│   Frame · Time · Type · Plate · Confidence · Annotated Video   │
-└─────────────────────────────────────────────────────────────────┘
-```
+To stop the application, press `Ctrl + C` in the terminal.
 
----
+## Using the Application
 
-## 🤖 Model Options
+1. Start the application using the command above.
+2. Select the YOLO model and configure detection options in the sidebar.
+3. Upload a supported traffic video in the **Video Analysis** tab.
+4. Review the video information and preview.
+5. Select **Analyze Video**.
+6. Wait for processing to finish.
+7. Review the violation statistics and detection log.
+8. Download the annotated video or export the report as CSV/JSON.
+9. Open the **Violation Report** tab to filter and review the results.
 
-### Option A: Pretrained COCO Model (Default)
-Works out of the box. Uses heuristics for helmet detection based on person/motorcycle proximity.
+## Model Options
 
-```
-yolov10n.pt   → Fastest (recommended for real-time)
-yolov10s.pt   → Balanced
-yolov10m.pt   → Most accurate
-```
+The application provides options for the following model weights:
 
-### Option B: Custom Fine-Tuned Model (Recommended for Production)
-Train on a helmet dataset for best accuracy:
+| Model | Description |
+|---|---|
+| `yolov10n.pt` | Nano model; designed for faster inference |
+| `yolov10s.pt` | Small model; a larger alternative |
+| `yolov10m.pt` | Medium model; a larger alternative |
+| Custom model | Load a compatible custom `.pt` weights file |
 
-**Step 1 — Get Dataset:**
-- [Helmet Detection on Roboflow](https://universe.roboflow.com/search?q=helmet+detection)
-- Classes: `helmet`, `no_helmet`, `motorcycle`, `person`
+### Important helmet-detection note
 
-**Step 2 — Prepare `helmet_dataset.yaml`:**
-```yaml
-path: /path/to/dataset
-train: images/train
-val: images/val
+The standard COCO model detects general object classes and does not include dedicated `helmet` and `no_helmet` classes. In this project, the default-model helmet check uses image heuristics. For a more meaningful helmet-detection evaluation, train or obtain a compatible custom model with correctly labelled helmet classes and select it in the application.
 
-names:
-  0: person
-  1: motorcycle
-  2: helmet
-  3: no_helmet
-```
+Custom model performance depends on the dataset, class labels, training process and video conditions.
 
-**Step 3 — Fine-tune:**
-```python
-from ultralytics import YOLO
+## Output and Reports
 
-model = YOLO("yolov10n.pt")
-model.train(
-    data="helmet_dataset.yaml",
-    epochs=100,
-    imgsz=640,
-    batch=16,
-    device=0,       # GPU
-    project="trafficguard",
-    name="helmet_v1"
-)
-```
+The application can provide:
 
-**Step 4 — Use in TrafficGuard:**
-Select "Custom Model" in sidebar → paste path to `best.pt`
+- An annotated MP4 video.
+- A violation table with frame number, video time, violation type, confidence, plate text, timestamp and bounding-box information.
+- CSV export.
+- JSON export.
+- Summary statistics and charts in the report tab.
 
----
+OCR output may be incorrect or show `UNDETECTED` when the plate is small, blurred, angled, obstructed or poorly lit. Always verify extracted text manually.
 
-## 📊 Output Format
+## Troubleshooting
 
-### Violation CSV
-```
-Frame,Time (s),Violation Type,Confidence,License Plate,Timestamp,BBox
-142,4.73,No Helmet,87.3%,MH12AB1234,14:23:01,"(120, 85, 340, 290)"
-387,12.9,3-Seater Violation,91.2%,KA01XY5678,14:23:09,"(200, 100, 450, 310)"
-```
+| Problem | What to try |
+|---|---|
+| `requirements.txt` not found | Open the terminal in the repository folder and confirm the file exists with `Get-ChildItem`. |
+| `streamlit` is not recognized | Activate the virtual environment and run `python -m pip install -r requirements.txt`. |
+| `TesseractNotFoundError` | Install Tesseract OCR and add its installation folder to Windows PATH. |
+| YOLO model cannot load | Check the model filename/path, internet access for first-time weight download, and the installed Ultralytics package. |
+| Video cannot be opened | Try a supported video format and confirm the video file is not corrupted. |
+| OCR text is inaccurate | Use a clearer, higher-resolution video and check the OCR language and plate region. |
+| Processing is slow | Try a smaller model or increase the frame-skip setting. |
+| PowerShell blocks virtual environment activation | Use Command Prompt activation or follow your organization's PowerShell policy guidance. |
 
-### Annotated Video
-- 🟥 Red boxes: No Helmet violations
-- 🟧 Orange boxes: 3-Seater violations  
-- 🟪 Purple boxes: Both violations combined
-- 🟡 Yellow boxes: License plate ROI
+## Limitations
 
----
+- Results depend on camera angle, lighting, resolution, occlusion and model quality.
+- The default helmet heuristic is not a substitute for a dedicated, validated helmet-detection model.
+- License-plate OCR is an automated estimate and requires manual verification.
+- A detected event should not be treated as proof of a traffic offence without appropriate human review.
 
-## ⚙️ Configuration Reference
+## Responsible Use
 
-| Setting | Default | Description |
-|---------|---------|-------------|
-| Confidence | 0.45 | Minimum detection confidence |
-| IoU Threshold | 0.45 | NMS threshold |
-| Frame Skip | 2 | Process every Nth frame |
-| Output FPS | 15 | Annotated video FPS |
-| Plate ROI Expand | 20px | Expand plate region for OCR |
-
----
-
-## 🐛 Troubleshooting
-
-**`TesseractNotFoundError`**  
-→ Install tesseract system package (see Quick Start above)
-
-**Model not loading**  
-→ Ensure `ultralytics>=8.1.0` is installed: `pip install ultralytics --upgrade`
-
-**Low OCR accuracy**  
-→ Use higher resolution video · Increase Plate ROI Expand · Try different OCR language
-
-**Slow processing**  
-→ Increase Frame Skip · Use smaller model (yolov10n) · Enable GPU with CUDA
-
----
-
-## 📁 File Structure
-
-```
-traffic_violation_system/
-├── app.py           # Streamlit UI application
-├── detector.py      # YOLOv10 violation detection logic
-├── plate_ocr.py     # Tesseract OCR license plate extractor
-├── requirements.txt # Python dependencies
-└── README.md        # This file
-```
-
----
-
-## 📜 License
-MIT License. Use responsibly for traffic safety and law enforcement purposes.
+Use this project for learning, experimentation and traffic-safety research. Follow applicable privacy and data-protection laws when handling video footage, identifiable people or vehicle registration details. Do not use automated predictions as the sole basis for enforcement decisions.
