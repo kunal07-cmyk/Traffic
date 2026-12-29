@@ -1,37 +1,39 @@
-# Python
+# Python bytecode and caches
 __pycache__/
 *.py[cod]
 *$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Virtual environments
 .venv/
 venv/
 env/
 
-# Local secrets and configuration
+# Local secrets and environment files
 .streamlit/secrets.toml
 .env
 .env.*
 
-# Generated outputs
-output/
+# Generated application data
 outputs/
+output/
 results/
 runs/
+snapshots/
+uploads/
 *.log
 
-# OS / editor files
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/
-
-# Uploaded and generated media
+# Generated video files (keep sample images/assets trackable)
 *.mp4
 *.avi
 *.mov
 *.mkv
 *.wmv
-*.jpg
-*.jpeg
-*.png
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
