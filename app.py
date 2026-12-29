@@ -20,7 +20,7 @@ from PIL import Image
 import base64
 
 from detector import ViolationDetector
-from plate_ocr import PlateOCR
+from plate_ocr import PlateOCR, is_tesseract_available
 
 # ─── Page config ────────────────────────────────────────────────────────────────
 st.set_page_config(
@@ -272,9 +272,12 @@ with st.sidebar:
     st.markdown("### 📊 System Status")
     col1, col2 = st.columns(2)
     with col1:
-        st.markdown('<span class="status-dot dot-green"></span>**OCR**', unsafe_allow_html=True)
+        if is_tesseract_available():
+            st.success("OCR available")
+        else:
+            st.warning("OCR unavailable")
     with col2:
-        st.markdown('<span class="status-dot dot-green"></span>**YOLO**', unsafe_allow_html=True)
+        st.info("YOLO loads when analysis starts")
 
 # ─── Main layout ─────────────────────────────────────────────────────────────────
 tab1, tab2, tab3 = st.tabs(["📹 Video Analysis", "📋 Violation Report", "📖 Documentation"])
